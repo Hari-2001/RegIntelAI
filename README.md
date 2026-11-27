@@ -28,17 +28,27 @@ Duplicate document prevention
 Interactive compliance dashboard
 
 Backend Setup
+
 cd backend
+
 python -m venv venv
+
 venv\Scripts\activate
+
 pip install -r requirements.txt
+
 ollama pull qwen:4b
+
 python -m uvicorn main:app --port 8000
+
 Ensure the local Ollama service is running.
 
 Frontend Setup
+
 cd frontend
+
 npm ci
+
 npx ng serve --port 4200 --proxy-config proxy.conf.json
 
 Application URLs
