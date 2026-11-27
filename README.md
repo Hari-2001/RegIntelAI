@@ -1,4 +1,4 @@
-RegIntel AI
+**RegIntel AI**
 
 AI Regulatory Change & Compliance Copilot
 
@@ -10,7 +10,7 @@ Local LLM: Ollama, Qwen 4B
 
 PDF Processing: PyPDF
 
-Features
+**Features**
 Regulatory PDF ingestion
 Offline regulatory library
 Obligation extraction and source traceability
@@ -27,7 +27,7 @@ Audit history
 Duplicate document prevention
 Interactive compliance dashboard
 
-Backend Setup
+**Backend Setup**
 
 cd backend
 
@@ -43,7 +43,7 @@ python -m uvicorn main:app --port 8000
 
 Ensure the local Ollama service is running.
 
-Frontend Setup
+**Frontend Setup**
 
 cd frontend
 
@@ -51,11 +51,11 @@ npm ci
 
 npx ng serve --port 4200 --proxy-config proxy.conf.json
 
-Application URLs
+**Application URLs**
 Frontend: http://localhost:4200
 Backend Swagger: http://localhost:8000/docs
 
-Limitations
+**Limitations**
 This MVP using mock internal policies, controls, synthetic PDFs and curated regulatory summaries. 
 No paid AI APIs or external cloud services are required for application processing.
  
