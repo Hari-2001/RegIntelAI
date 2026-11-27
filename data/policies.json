@@ -1,0 +1,65 @@
+ 
+[
+    {
+      "policy_id": "POL-001",
+      "policy_name": "Data Encryption Policy",
+      "department": "Information Security",
+      "description": "Customer data must be encrypted at rest. Encryption in transit is not mandatory under the current policy.",
+      "keywords": [
+        "encryption",
+        "encrypt",
+        "at rest",
+        "in transit"
+      ]
+    },
+    {
+      "policy_id": "POL-002",
+      "policy_name": "Access Control Policy",
+      "department": "Information Security",
+      "description": "Multi-factor authentication is mandatory for all privileged user accounts.",
+      "keywords": [
+        "multi-factor",
+        "authentication",
+        "privileged",
+        "mfa"
+      ]
+    },
+    {
+      "policy_id": "POL-003",
+      "policy_name": "Audit Log Retention Policy",
+      "department": "IT Operations",
+      "description": "System access logs are retained for 90 days.",
+      "keywords": [
+        "audit",
+        "logs",
+        "logging",
+        "retention",
+        "retain"
+      ]
+    },
+    {
+      "policy_id": "POL-004",
+      "policy_name": "Incident Reporting Policy",
+      "department": "Compliance",
+      "description": "Data security incidents must be reported within 72 hours of detection.",
+      "keywords": [
+        "incident",
+        "incidents",
+        "report",
+        "reporting"
+      ]
+    },
+    {
+      "policy_id": "POL-005",
+      "policy_name": "Employee Training Policy",
+      "department": "Human Resources",
+      "description": "All employees must complete mandatory annual data protection training.",
+      "keywords": [
+        "training",
+        "employee",
+        "employees",
+        "awareness"
+      ]
+    }
+  ]
+   

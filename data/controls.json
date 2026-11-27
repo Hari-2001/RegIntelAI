@@ -1,0 +1,56 @@
+[
+    {
+      "control_id": "CTRL-001",
+      "policy_id": "POL-001",
+      "control_name": "Customer Data Encryption",
+      "system": "Customer Database and APIs",
+      "owner": "Information Security",
+      "implemented": {
+        "encryption_at_rest": true,
+        "encryption_in_transit": false
+      }
+    },
+    {
+      "control_id": "CTRL-002",
+      "policy_id": "POL-002",
+      "control_name": "Privileged Account MFA",
+      "system": "Identity Management",
+      "owner": "Information Security",
+      "implemented": {
+        "mfa_enabled": true,
+        "all_privileged_accounts": true
+      }
+    },
+    {
+      "control_id": "CTRL-003",
+      "policy_id": "POL-003",
+      "control_name": "Audit Log Retention",
+      "system": "Central Logging Platform",
+      "owner": "IT Operations",
+      "implemented": {
+        "retention_days": 90
+      }
+    },
+    {
+      "control_id": "CTRL-004",
+      "policy_id": "POL-004",
+      "control_name": "Security Incident Reporting",
+      "system": "Incident Management Platform",
+      "owner": "Compliance",
+      "implemented": {
+        "reporting_hours": 72
+      }
+    },
+    {
+      "control_id": "CTRL-005",
+      "policy_id": "POL-005",
+      "control_name": "Annual Employee Training",
+      "system": "Learning Management System",
+      "owner": "Human Resources",
+      "implemented": {
+        "annual_training": true,
+        "all_employees": true
+      }
+    }
+  ]
+   

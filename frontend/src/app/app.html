@@ -1,0 +1,1664 @@
+
+<header class="topbar">
+
+  <div class="brand">
+
+    <div class="logo">RI</div>
+
+    <div>
+      <h1>RegIntel AI</h1>
+      <p>
+        Regulatory Intelligence & Compliance Copilot
+      </p>
+    </div>
+
+  </div>
+
+  <div class="ai-badge">
+    Local AI · Qwen 4B
+  </div>
+
+</header>
+
+<main class="container">
+
+  <!-- Dashboard heading -->
+
+  <div class="page-heading">
+
+    <div>
+      <h2>Compliance Overview</h2>
+      <p>
+        Monitor regulatory obligations
+        and compliance gaps
+      </p>
+    </div>
+
+    <button
+      class="secondary-button"
+      (click)="refresh()"
+      [disabled]="loading() || processing()">
+
+      {{ loading()
+        ? 'Refreshing...'
+        : 'Refresh Dashboard' }}
+
+    </button>
+
+  </div>
+
+  @if (message()) {
+
+    <div class="success-banner">
+      {{ message() }}
+    </div>
+
+  }
+
+  @if (error()) {
+
+    <div class="error-banner">
+      {{ error() }}
+    </div>
+
+  }
+
+  <!-- KPI cards -->
+
+  <div class="kpi-grid">
+
+    <div class="kpi-card">
+
+      <span>Total Findings</span>
+
+      <strong>
+        {{ dashboard().total_findings || 0 }}
+      </strong>
+
+      <small>Regulatory obligations</small>
+
+    </div>
+
+    <div class="kpi-card">
+
+      <span>Provisional Compliance</span>
+
+      <strong class="green">
+        {{ dashboard().provisional_compliance_rate || 0 }}%
+      </strong>
+
+      <small>Compliance assessment</small>
+
+    </div>
+
+    <div class="kpi-card">
+
+      <span>Compliance Gaps</span>
+
+      <strong class="orange">
+        {{ dashboard().compliance_gaps || 0 }}
+      </strong>
+
+      <small>Remediation required</small>
+
+    </div>
+
+    <div class="kpi-card">
+
+      <span>Critical Findings</span>
+
+      <strong class="red">
+        {{ dashboard().critical_findings || 0 }}
+      </strong>
+
+      <small>Priority attention</small>
+
+    </div>
+
+  </div>
+
+  <!-- Compliance distribution -->
+
+  <div class="overview-grid">
+
+    <section class="panel">
+
+      <h3>Compliance Distribution</h3>
+
+      <div class="distribution-row">
+
+        <div class="distribution-label">
+
+          <span>Compliant</span>
+
+          <b>
+            {{ dashboard().compliant || 0 }}
+          </b>
+
+        </div>
+
+        <div class="track">
+
+          <div class="bar green-bg"
+            [style.width.%]="
+              percentage(dashboard().compliant)
+            ">
+          </div>
+
+        </div>
+
+      </div>
+
+      <div class="distribution-row">
+
+        <div class="distribution-label">
+
+          <span>Partially Compliant</span>
+
+          <b>
+            {{ dashboard().partially_compliant || 0 }}
+          </b>
+
+        </div>
+
+        <div class="track">
+
+          <div class="bar orange-bg"
+            [style.width.%]="
+              percentage(dashboard().partially_compliant)
+            ">
+          </div>
+
+        </div>
+
+      </div>
+
+      <div class="distribution-row">
+
+        <div class="distribution-label">
+
+          <span>Non-Compliant</span>
+
+          <b>
+            {{ dashboard().non_compliant || 0 }}
+          </b>
+
+        </div>
+
+        <div class="track">
+
+          <div class="bar red-bg"
+            [style.width.%]="
+              percentage(dashboard().non_compliant)
+            ">
+          </div>
+
+        </div>
+
+      </div>
+
+      <p class="muted">
+
+        Assessment required:
+        {{ dashboard().review_required || 0 }}
+
+      </p>
+
+    </section>
+
+    <section class="panel">
+
+      <h3>Review Workflow</h3>
+
+      <div class="review-count">
+
+        <span>Pending Review</span>
+
+        <b class="orange">
+          {{ dashboard().pending_review || 0 }}
+        </b>
+
+      </div>
+
+      <div class="review-count">
+
+        <span>Approved</span>
+
+        <b class="green">
+          {{ dashboard().approved || 0 }}
+        </b>
+
+      </div>
+
+      <div class="review-count">
+
+        <span>Rejected</span>
+
+        <b class="red">
+          {{ dashboard().rejected || 0 }}
+        </b>
+
+      </div>
+
+    </section>
+
+  </div>
+
+  <!-- NEW: Regulatory deadline tracker -->
+
+  <section class="panel deadline-panel">
+
+    <div class="section-heading">
+
+      <h3>Regulatory Deadline Tracker</h3>
+
+      <span class="offline-badge">
+        Live Assessment
+      </span>
+
+    </div>
+
+    <p class="muted">
+
+      Monitor calendar deadlines, recurring
+      requirements and regulatory time limits.
+
+    </p>
+
+    @if (deadlineError()) {
+
+      <div class="error-banner">
+        {{ deadlineError() }}
+      </div>
+
+    } @else {
+
+      <div class="deadline-grid">
+
+        <div class="deadline-card overdue-card">
+
+          <span>Overdue</span>
+
+          <strong class="red">
+            {{ deadlineTracker().summary?.overdue || 0 }}
+          </strong>
+
+          <small>Past deadline</small>
+
+        </div>
+
+        <div class="deadline-card due-card">
+
+          <span>Due within 30 days</span>
+
+          <strong class="orange">
+            {{ deadlineTracker().summary?.due_soon || 0 }}
+          </strong>
+
+          <small>Requires attention</small>
+
+        </div>
+
+        <div class="deadline-card upcoming-card">
+
+          <span>Upcoming</span>
+
+          <strong class="blue">
+            {{ deadlineTracker().summary?.upcoming || 0 }}
+          </strong>
+
+          <small>Beyond 30 days</small>
+
+        </div>
+
+        <div class="deadline-card ongoing-card">
+
+          <span>Ongoing Requirements</span>
+
+          <strong class="teal">
+            {{ deadlineTracker().summary?.ongoing || 0 }}
+          </strong>
+
+          <small>Recurring and time-bound</small>
+
+        </div>
+
+      </div>
+
+      <h4>Calendar Deadlines</h4>
+
+      <div class="table-wrapper">
+
+        <table class="deadline-table">
+
+          <thead>
+
+            <tr>
+              <th>Obligation</th>
+              <th>Owner</th>
+              <th>Deadline</th>
+              <th>Days Remaining</th>
+              <th>Status</th>
+              <th>Action</th>
+            </tr>
+
+          </thead>
+
+          <tbody>
+
+            @for (
+              item of deadlineTracker().deadlines || [];
+              track item.finding_id
+            ) {
+
+              <tr>
+
+                <td class="obligation-cell">
+
+                  {{ item.obligation }}
+
+                  <small>
+                    {{ item.document_name }}
+                  </small>
+
+                </td>
+
+                <td>{{ item.owner }}</td>
+
+                <td>
+
+                  {{ item.deadline |
+                     date:'dd MMM yyyy' }}
+
+                </td>
+
+                <td>
+
+                  @if (
+                    item.deadline_status === 'COMPLIANT'
+                  ) {
+
+                    <span class="green">
+                      Assessed compliant
+                    </span>
+
+                  } @else if (
+                    item.days_remaining < 0
+                  ) {
+
+                    <span class="red">
+                      {{ -item.days_remaining }}
+                      days overdue
+                    </span>
+
+                  } @else {
+
+                    {{ item.days_remaining }} days
+
+                  }
+
+                </td>
+
+                <td>
+
+                  <span
+                    class="tag"
+                    [ngClass]="item.deadline_status">
+
+                    {{ formatLabel(
+                      item.deadline_status
+                    ) }}
+
+                  </span>
+
+                </td>
+
+                <td>
+
+                  <button
+                    class="secondary-button small-button"
+                    (click)="openDeadlineFinding(
+                      item.finding_id
+                    )">
+
+                    View
+
+                  </button>
+
+                </td>
+
+              </tr>
+
+            } @empty {
+
+              <tr>
+
+                <td colspan="6" class="empty-state">
+                  No calendar deadlines identified.
+                </td>
+
+              </tr>
+
+            }
+
+          </tbody>
+
+        </table>
+
+      </div>
+
+      <h4>Ongoing Regulatory Requirements</h4>
+
+      <div class="ongoing-list">
+
+        @for (
+          item of deadlineTracker().ongoing_requirements || [];
+          track item.finding_id
+        ) {
+
+          <div class="ongoing-row">
+
+            <div>
+
+              <strong>
+                {{ item.obligation }}
+              </strong>
+
+              <small>
+                {{ item.owner }}
+                · {{ item.document_name }}
+              </small>
+
+            </div>
+
+            <span class="tag ONGOING">
+              {{ item.time_requirement }}
+            </span>
+
+            <button
+              class="secondary-button small-button"
+              (click)="openDeadlineFinding(
+                item.finding_id
+              )">
+
+              View
+
+            </button>
+
+          </div>
+
+        } @empty {
+
+          <p class="muted">
+            No recurring requirements identified.
+          </p>
+
+        }
+
+      </div>
+
+      @if (
+        deadlineTracker().unclassified_requirements?.length
+      ) {
+
+        <h4>Time Requirements Needing Review</h4>
+
+        @for (
+          item of deadlineTracker().unclassified_requirements;
+          track item.finding_id
+        ) {
+
+          <div class="ongoing-row">
+
+            <div>
+
+              <strong>
+                {{ item.obligation }}
+              </strong>
+
+              <small>
+                {{ item.time_requirement }}
+              </small>
+
+            </div>
+
+            <span class="tag REVIEW_REQUIRED">
+              Review Required
+            </span>
+
+          </div>
+
+        }
+
+      }
+
+      <p class="muted">
+
+        Deadline status is based on the extracted
+        calendar date and provisional compliance
+        assessment. Human verification is required.
+
+      </p>
+
+    }
+
+  </section>
+
+  <!-- Regulatory ingestion -->
+
+  <section class="panel ingestion-panel">
+
+    <h3>Analyze Regulatory Circular</h3>
+
+    <p class="muted">
+
+      Upload a PDF to extract obligations,
+      map policies and identify compliance gaps.
+
+    </p>
+
+    <div class="upload-controls">
+
+      <input
+        type="file"
+        accept=".pdf,application/pdf"
+        (change)="selectFile($event)"
+        [disabled]="processing() ||
+                    generatingAmendment()">
+
+      <button
+        class="primary-button"
+        (click)="uploadPdf()"
+        [disabled]="!selectedFile ||
+                    processing() ||
+                    generatingAmendment()">
+
+        Analyze PDF
+
+      </button>
+
+    </div>
+
+    <!-- Offline library -->
+
+    <div class="library-section">
+
+      <div class="library-heading">
+
+        <h3>Offline Regulatory Library</h3>
+
+        <span class="offline-badge">
+          Available Offline
+        </span>
+
+      </div>
+
+      <p class="muted">
+
+        Analyze curated regulatory requirements
+        without uploading a PDF or connecting
+        to external websites.
+
+      </p>
+
+      <div class="library-controls">
+
+        <select
+          [(ngModel)]="selectedRegulation"
+          [disabled]="processing()">
+
+          <option value="">
+            Select a regulatory document
+          </option>
+
+          @for (
+            doc of regulatoryLibrary();
+            track doc.id
+          ) {
+
+            <option [value]="doc.id">
+              {{ doc.title }}
+            </option>
+
+          }
+
+        </select>
+
+        <button
+          class="library-button"
+          (click)="analyzeLibraryDocument()"
+          [disabled]="!selectedRegulation ||
+                      processing() ||
+                      generatingAmendment()">
+
+          Analyze Regulation
+
+        </button>
+
+      </div>
+
+      <div class="library-note">
+
+        Curated summaries of public regulatory
+        publications. Original publication
+        verification is required before
+        production use.
+
+      </div>
+
+    </div>
+
+    @if (processing()) {
+
+      <div class="processing-box">
+
+        <strong>
+          Analyzing regulatory document...
+        </strong>
+
+        <p>
+
+          Extracting obligations, mapping policies
+          and evaluating compliance controls.
+
+        </p>
+
+        <div class="progress-track">
+          <div class="progress-animation"></div>
+        </div>
+
+        <small>
+          Processing locally using the
+          regulatory analysis engine.
+        </small>
+
+      </div>
+
+    }
+
+  </section>
+
+  <!-- Findings table -->
+
+  <section class="panel findings-panel">
+
+    <div class="section-heading">
+
+      <h3>Regulatory Findings</h3>
+
+      <div class="filters">
+
+        <select
+          [ngModel]="documentFilter()"
+          (ngModelChange)="documentFilter.set($event)">
+
+          <option value="ALL">
+            All Documents
+          </option>
+
+          @for (
+            doc of analyzedDocuments();
+            track doc
+          ) {
+
+            <option [value]="doc">
+              {{ doc }}
+            </option>
+
+          }
+
+        </select>
+
+        <select
+          [ngModel]="statusFilter()"
+          (ngModelChange)="statusFilter.set($event)">
+
+          <option value="ALL">
+            All Review Statuses
+          </option>
+
+          <option value="PENDING_REVIEW">
+            Pending Review
+          </option>
+
+          <option value="APPROVED">
+            Approved
+          </option>
+
+          <option value="REJECTED">
+            Rejected
+          </option>
+
+        </select>
+
+        <select
+          [ngModel]="severityFilter()"
+          (ngModelChange)="severityFilter.set($event)">
+
+          <option value="ALL">
+            All Severities
+          </option>
+
+          <option value="CRITICAL">Critical</option>
+          <option value="HIGH">High</option>
+          <option value="MEDIUM">Medium</option>
+          <option value="LOW">Low</option>
+          <option value="NONE">None</option>
+
+        </select>
+
+      </div>
+
+    </div>
+
+    <p class="muted">
+
+      Showing {{ filteredFindings().length }}
+      of {{ findings().length }} findings
+
+    </p>
+
+    <div class="table-wrapper">
+
+      <table>
+
+        <thead>
+
+          <tr>
+
+            <th>Clause</th>
+            <th>Obligation</th>
+            <th>Owner</th>
+            <th>Compliance</th>
+            <th>Severity</th>
+            <th>Confidence</th>
+            <th>Review Status</th>
+            <th>Action</th>
+
+          </tr>
+
+        </thead>
+
+        <tbody>
+
+          @for (
+            item of filteredFindings();
+            track item.id
+          ) {
+
+            <tr>
+
+              <td>
+                {{ item.clause_number || 'N/A' }}
+              </td>
+
+              <td class="obligation-cell">
+
+                {{ item.obligation }}
+
+                <small>
+                  {{ item.document_name }}
+                </small>
+
+              </td>
+
+              <td>
+
+                {{ item.action_owner ||
+                   item.responsible_party ||
+                   'Unassigned' }}
+
+              </td>
+
+              <td>
+
+                <span
+                  class="tag"
+                  [ngClass]="item.compliance_status">
+
+                  {{ formatLabel(
+                    item.compliance_status
+                  ) }}
+
+                </span>
+
+              </td>
+
+              <td>
+
+                <span
+                  class="tag"
+                  [ngClass]="item.severity">
+
+                  {{ formatLabel(item.severity) }}
+
+                </span>
+
+              </td>
+
+              <td>
+
+                <span
+                  class="confidence-tag"
+                  [ngClass]="
+                    'confidence-' + item.confidence_level
+                  ">
+
+                  {{ item.confidence_score ?? 'N/A' }}
+
+                  @if (item.confidence_score != null) {
+                    /100
+                  }
+
+                </span>
+
+              </td>
+
+              <td>
+
+                <span
+                  class="tag"
+                  [ngClass]="item.status">
+
+                  {{ formatLabel(item.status) }}
+
+                </span>
+
+              </td>
+
+              <td>
+
+                <button
+                  class="secondary-button small-button"
+                  (click)="openFinding(item)">
+
+                  View
+
+                </button>
+
+              </td>
+
+            </tr>
+
+          } @empty {
+
+            <tr>
+
+              <td colspan="8" class="empty-state">
+                No regulatory findings available.
+              </td>
+
+            </tr>
+
+          }
+
+        </tbody>
+
+      </table>
+
+    </div>
+
+  </section>
+
+  <footer>
+
+    RegIntel AI · Local Regulatory Intelligence
+    · Human-in-the-loop Compliance
+
+  </footer>
+
+</main>
+
+<!-- Finding details drawer -->
+
+@if (selectedFinding(); as item) {
+
+  <div
+    class="overlay"
+    (click)="closeFinding()">
+  </div>
+
+  <aside class="detail-panel">
+
+    <div class="detail-heading">
+
+      <h2>Finding Details</h2>
+
+      <button
+        class="secondary-button"
+        (click)="closeFinding()">
+
+        Close
+
+      </button>
+
+    </div>
+
+    <span
+      class="tag"
+      [ngClass]="item.severity">
+
+      {{ formatLabel(item.severity) }}
+
+    </span>
+
+    <h3 class="obligation-title">
+      {{ item.obligation }}
+    </h3>
+
+    <p>
+      <b>Document:</b>
+      {{ item.document_name }}
+    </p>
+
+    <p>
+      <b>Clause:</b>
+      {{ item.clause_number || 'Not available' }}
+    </p>
+
+    <p>
+      <b>Page:</b>
+
+      {{ item.page_number ??
+         'N/A' }}
+
+    </p>
+
+    <p>
+      <b>Time requirement:</b>
+      {{ item.deadline || 'Not specified' }}
+    </p>
+
+    <p>
+      <b>Extraction method:</b>
+      {{ formatLabel(item.extraction_method) }}
+    </p>
+
+    <!-- Confidence -->
+
+    <h3>Evidence Confidence</h3>
+
+    <div class="confidence-panel">
+
+      <div class="confidence-header">
+
+        <strong>
+          {{ item.confidence_score ?? 'N/A' }}/100
+        </strong>
+
+        <span
+          class="confidence-tag"
+          [ngClass]="
+            'confidence-' + item.confidence_level
+          ">
+
+          {{ item.confidence_level }}
+
+        </span>
+
+      </div>
+
+      <div class="track">
+
+        <div
+          class="bar"
+          [class.green-bg]="
+            item.confidence_level === 'HIGH'
+          "
+          [class.orange-bg]="
+            item.confidence_level === 'MEDIUM'
+          "
+          [class.red-bg]="
+            item.confidence_level === 'LOW'
+          "
+          [style.width.%]="item.confidence_score || 0">
+
+        </div>
+
+      </div>
+
+      @for (
+        check of item.confidence_breakdown || [];
+        track check.criterion
+      ) {
+
+        <div class="confidence-row">
+
+          <span>
+
+            {{ check.satisfied ? '✓' : '✗' }}
+            {{ check.criterion }}
+
+          </span>
+
+          <b>
+
+            {{ check.points }}/{{ check.maximum_points }}
+
+          </b>
+
+        </div>
+
+      }
+
+      <small>
+
+        Evidence confidence measures available
+        supporting information. It does not
+        guarantee regulatory interpretation
+        accuracy. Human review is required.
+
+      </small>
+
+    </div>
+
+    <!-- Source evidence -->
+
+    <h3>Regulatory Source Evidence</h3>
+
+    @if (
+      item.source_type === 'CURATED_SUMMARY'
+    ) {
+
+      <div class="library-note">
+
+        <strong>
+          Curated Regulatory Summary
+        </strong>
+
+        <p>
+          Regulator: {{ item.regulator }}
+        </p>
+
+        <p>
+          Reference: {{ item.circular_reference }}
+        </p>
+
+        <p>
+          Published: {{ item.published_date }}
+        </p>
+
+        <p>
+
+          This is reproduced summary text,
+          not an original PDF quotation.
+
+        </p>
+
+        @if (item.source_url) {
+
+          <a
+            [href]="item.source_url"
+            target="_blank"
+            rel="noopener noreferrer">
+
+            View Source Reference
+
+          </a>
+
+        }
+
+      </div>
+
+    }
+
+    <blockquote>
+
+      {{ item.source_text ||
+         'Source evidence unavailable' }}
+
+    </blockquote>
+
+    @if (item.citation_verified) {
+
+      <p class="green">
+
+        @if (
+          item.source_type === 'CURATED_SUMMARY'
+        ) {
+
+          Citation: Matched against supplied
+          summary text.
+
+        } @else {
+
+          Citation: Source text verified.
+
+        }
+
+      </p>
+
+    } @else {
+
+      <p class="orange">
+        Citation requires verification.
+      </p>
+
+    }
+
+    <!-- Internal policy -->
+
+    <h3>Internal Policy</h3>
+
+    <p>
+      {{ item.policy_name ||
+         'No matching policy identified' }}
+    </p>
+
+    @if (item.policy_id) {
+
+      <p class="muted">
+        Policy ID: {{ item.policy_id }}
+      </p>
+
+    }
+
+    <blockquote>
+
+      {{ item.policy_evidence ||
+         'Policy evidence unavailable' }}
+
+    </blockquote>
+
+    <!-- Control evidence -->
+
+    <h3>Control Evidence</h3>
+
+    <p>
+
+      {{ item.affected_system ||
+         'Affected system requires assessment' }}
+
+    </p>
+
+    @if (item.control_id) {
+
+      <p class="muted">
+        Control ID: {{ item.control_id }}
+      </p>
+
+    }
+
+    <pre>{{ item.control_evidence | json }}</pre>
+
+    <!-- Gap and action -->
+
+    <h3>Identified Gap</h3>
+
+    <p>
+
+      {{ item.gap_description ||
+         'No gap description available' }}
+
+    </p>
+
+    <h3>Recommended Action</h3>
+
+    <p>
+
+      {{ item.recommended_action ||
+         'No action specified' }}
+
+    </p>
+
+    <p>
+
+      <b>Owner:</b>
+
+      {{ item.action_owner ||
+         item.responsible_party ||
+         'Unassigned' }}
+
+    </p>
+
+    <!-- NEW: Policy amendment -->
+
+    <h3>Policy Amendment</h3>
+
+    @if (
+      item.status !== 'REJECTED' &&
+      item.compliance_status !== 'COMPLIANT'
+    ) {
+
+      <div class="amendment-panel">
+
+        <p>
+
+          Generate proposed policy wording
+          using the local Qwen model and
+          available regulatory evidence.
+
+        </p>
+
+        <button
+          class="library-button"
+          (click)="generatePolicyAmendment()"
+          [disabled]="generatingAmendment() ||
+                      processing() ||
+                      reviewing() ||
+                      editing()">
+
+          {{ generatingAmendment()
+            ? 'Generating Policy Amendment...'
+            : 'Generate AI Policy Amendment' }}
+
+        </button>
+
+        @if (generatingAmendment()) {
+
+          <div class="processing-box">
+
+            <strong>
+              Generating draft locally...
+            </strong>
+
+            <div class="progress-track">
+
+              <div class="progress-animation">
+              </div>
+
+            </div>
+
+            <small>
+
+              Qwen is drafting the proposed
+              policy wording.
+
+            </small>
+
+          </div>
+
+        }
+
+        @if (amendmentError()) {
+
+          <div class="error-banner">
+            {{ amendmentError() }}
+          </div>
+
+        }
+
+        @if (amendment(); as draft) {
+
+          <div class="amendment-result">
+
+            <div class="section-heading">
+
+              <h4>
+                {{ draft.amendment_title }}
+              </h4>
+
+              <span class="tag DRAFT">
+                DRAFT
+              </span>
+
+            </div>
+
+            @if (
+              draft.generation_method === 'LOCAL_AI'
+            ) {
+
+              <div class="generation-label">
+
+                AI-assisted draft ·
+                {{ draft.generated_by }}
+
+              </div>
+
+            } @else {
+
+              <div class="fallback-banner">
+
+                Template-generated draft.
+
+                {{ draft.generation_warning }}
+
+              </div>
+
+            }
+
+            <h4>Existing Policy</h4>
+
+            <div class="existing-policy">
+
+              {{ draft.existing_policy_summary }}
+
+            </div>
+
+            <h4>Proposed Policy Amendment</h4>
+
+            <div class="proposed-policy">
+
+              {{ draft.proposed_policy_text }}
+
+            </div>
+
+            <h4>Rationale</h4>
+
+            <p>{{ draft.rationale }}</p>
+
+            <h4>Implementation Steps</h4>
+
+            <ol class="implementation-list">
+
+              @for (
+                step of draft.implementation_steps || [];
+                track $index
+              ) {
+
+                <li>{{ step }}</li>
+
+              }
+
+            </ol>
+
+            <div class="amendment-meta">
+
+              <p>
+                <b>Owner:</b> {{ draft.owner }}
+              </p>
+
+              <p>
+
+                <b>Severity:</b>
+
+                <span
+                  class="tag"
+                  [ngClass]="draft.severity">
+
+                  {{ draft.severity }}
+
+                </span>
+
+              </p>
+
+              <p>
+                <b>Clause:</b>
+                {{ draft.clause_number }}
+              </p>
+
+              <p>
+
+                <b>Time requirement:</b>
+
+                {{ draft.deadline ||
+                   'Not specified' }}
+
+              </p>
+
+            </div>
+
+            <div class="library-note">
+
+              <strong>
+                Human Verification Required
+              </strong>
+
+              <p>
+                {{ draft.validation_required }}
+              </p>
+
+              <p>
+
+                This draft does not modify
+                the existing internal policy
+                or mark remediation complete.
+
+              </p>
+
+            </div>
+
+            <button
+              class="secondary-button"
+              (click)="downloadAmendment()">
+
+              Download Draft
+
+            </button>
+
+            <p class="muted">
+
+              Drafts are generated on demand.
+              Download to retain a copy.
+
+            </p>
+
+          </div>
+
+        }
+
+      </div>
+
+    } @else {
+
+      <p class="muted">
+
+        Policy amendment generation is not
+        available for compliant or rejected findings.
+
+      </p>
+
+    }
+
+    <!-- Officer review -->
+
+    <h3>Compliance Officer Review</h3>
+
+    <p>
+
+      Status:
+
+      <span
+        class="tag"
+        [ngClass]="item.status">
+
+        {{ formatLabel(item.status) }}
+
+      </span>
+
+    </p>
+
+    @if (error()) {
+
+      <div class="error-banner">
+        {{ error() }}
+      </div>
+
+    }
+
+    @if (item.status === 'PENDING_REVIEW') {
+
+      <div class="review-form">
+
+        <label>Reviewer</label>
+
+        <input
+          type="text"
+          [(ngModel)]="reviewer"
+          placeholder="Reviewer name">
+
+        <label>Review Comments</label>
+
+        <textarea
+          rows="3"
+          [(ngModel)]="comments"
+          placeholder="Enter review comments">
+        </textarea>
+
+        @if (editing()) {
+
+          <label>Recommended Action</label>
+
+          <textarea
+            rows="4"
+            [(ngModel)]="editAction">
+          </textarea>
+
+          <label>Identified Gap</label>
+
+          <textarea
+            rows="3"
+            [(ngModel)]="editGap">
+          </textarea>
+
+          <label>Severity</label>
+
+          <select [(ngModel)]="editSeverity">
+
+            <option value="CRITICAL">Critical</option>
+            <option value="HIGH">High</option>
+            <option value="MEDIUM">Medium</option>
+            <option value="LOW">Low</option>
+            <option value="NONE">None</option>
+
+          </select>
+
+          <label>Compliance Status</label>
+
+          <select [(ngModel)]="editCompliance">
+
+            <option value="COMPLIANT">
+              Compliant
+            </option>
+
+            <option value="PARTIALLY_COMPLIANT">
+              Partially Compliant
+            </option>
+
+            <option value="NON_COMPLIANT">
+              Non-Compliant
+            </option>
+
+            <option value="REVIEW_REQUIRED">
+              Review Required
+            </option>
+
+          </select>
+
+          <div class="review-buttons">
+
+            <button
+              class="approve-button"
+              (click)="review('EDIT')"
+              [disabled]="reviewing() ||
+                          generatingAmendment()">
+
+              Save Changes
+
+            </button>
+
+            <button
+              class="secondary-button"
+              (click)="cancelEdit()"
+              [disabled]="reviewing()">
+
+              Cancel
+
+            </button>
+
+          </div>
+
+        } @else {
+
+          <div class="review-buttons">
+
+            <button
+              class="approve-button"
+              (click)="review('APPROVE')"
+              [disabled]="reviewing() ||
+                          generatingAmendment()">
+
+              Approve
+
+            </button>
+
+            <button
+              class="edit-button"
+              (click)="startEdit()"
+              [disabled]="reviewing() ||
+                          generatingAmendment()">
+
+              Edit
+
+            </button>
+
+            <button
+              class="reject-button"
+              (click)="review('REJECT')"
+              [disabled]="reviewing() ||
+                          generatingAmendment()">
+
+              Reject
+
+            </button>
+
+          </div>
+
+        }
+
+      </div>
+
+    }
+
+    <!-- Audit history -->
+
+    <h3>Audit History</h3>
+
+    @for (
+      audit of auditHistory();
+      track $index
+    ) {
+
+      <div class="audit-entry">
+
+        <strong>
+          {{ audit.action }}
+        </strong>
+
+        <p>
+          {{ audit.reviewer }}
+        </p>
+
+        <small>
+
+          {{ audit.created_at | date:'medium' }}
+
+        </small>
+
+        <p>
+          {{ audit.comments }}
+        </p>
+
+        <details>
+
+          <summary>
+            View audit data
+          </summary>
+
+          @if (audit.previous_value) {
+
+            <h4>Previous Value</h4>
+
+            <pre>{{ audit.previous_value | json }}</pre>
+
+          }
+
+          <h4>Updated Value</h4>
+
+          <pre>{{ audit.updated_value | json }}</pre>
+
+        </details>
+
+      </div>
+
+    } @empty {
+
+      <p class="muted">
+        No audit history available.
+      </p>
+
+    }
+
+  </aside>
+
+}
